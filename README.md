@@ -1,118 +1,151 @@
-# CarpoolCampus
+# CarpoolCampus (React + Vite)
 
-**Student carpooling web platform for Chitkara University, Punjab** — *Ride Together, Save Together.*
+**Front End Engineering-II (25CSE0203) — Semester 3 Project**  
+Chitkara University Institute of Engineering & Technology, Punjab
 
-CarpoolCampus connects verified Chitkara students who have empty seats with fellow students travelling the same NH-64 corridor (Chandigarh, Mohali, Zirakpur, Panchkula, Ambala, Patiala → Rajpura campus).
+CarpoolCampus is a peer-to-peer campus carpooling web application for Chitkara University students and faculty commuting along NH-64 (Chandigarh, Mohali, Panchkula, Zirakpur, Patiala, Ambala, and Rajpura). This project converts the original single-file HTML/CSS/JS application (`carpoolcampus (43).html`) into a modular **React 18 + Vite** application while preserving the exact original UI, colour scheme, animations, and functionality.
 
-- **Verified access** – sign up and sign in with an official `@chitkara.edu.in` email.
-- **Find Ride** – filter by corridor search, city, maximum price, vehicle type and seats remaining; ladies-only filter; hide full rides; sort by time, fare or rating.
-- **Book a seat** – one click reserves a seat; the driver's phone number unlocks only after booking.
-- **Offer Ride** – validated route form with a live passenger preview of the ride card.
-- **Dashboard** – overview, My Bookings (cancel a seat) and My Offered Rides (delete a listing).
-- **Profile** – commuter pass card and an editable, validated profile form.
-- **Extras** – student reviews, FAQ, About and campus safety directory, emergency SOS contacts, light/dark theme.
+---
 
-## React topics demonstrated 
+## Features Preserved
 
-| Topic | 
-|---|---|
-| Navigation layout and page structure | `src/layouts/MainLayout.jsx`, `src/components/Navbar.jsx`, `Footer.jsx` |
-| Multi-page single-page application, React Router | `src/main.jsx` (`BrowserRouter`), `src/App.jsx` (`Routes`, `Route`), `NavLink`, `Outlet`, `useNavigate`, `useSearchParams` |
-| Form handling and validation | `src/hooks/useForm.js`, `src/utils/validators.js` |
-| Reusable input components | `src/components/FormField.jsx`, `FormError.jsx` |
+- **Verified University Access:** Login and Sign Up validate `@chitkara.edu.in` email addresses with password strength checking.
+- **Find a Ride:** Multi-filter sidebar (Trip Type, Morning/Evening slot, Travel Date, City, Max Price slider with `−`/`+` steppers, Vehicle Category, Exact Seats Remaining, My Rides, Saved Rides, Ladies Only, Auto-hide full rides), search bar, and sorting.
+- **Offer a Ride:** Trip type switching (auto-swaps origin/destination and time), live passenger card preview, fair-fare calculator suggestion, amenities, and recurring schedule generator (Daily, Weekdays, Weekends, Custom weekdays).
+- **Dashboard:** 5-tab interface (Overview, My Bookings, Offered Rides with recurring series & occurrences, Ride History with spent/earned stats & rating modal, Favourite Rides).
+- **Privacy Phone Shield:** Driver phone numbers unlock only after a seat is booked.
+- **Carpool Fare Calculator:** Interactive calculator splitting fuel cost (`₹105/L`, `15 km/L` Car, `40 km/L` Bike) among driver + passengers.
+- **Notifications, Dark Mode & Reviews:** In-app notification bell, persistent light/dark theme toggle, and student reviews marquee.
 
-## Routes
+---
 
-| URL | Page |
-|---|---|
-| `/` | Home |
-| `/find-ride` | Find Ride (`?q=Mohali` pre-fills the search) |
-| `/offer-ride` | Offer Ride |
-| `/dashboard` | Dashboard (sign-in prompt when logged out) |
-| `/profile` | Profile (sign-in prompt when logged out) |
-| `/about` | About and Safety directory |
-| any other URL | Not Found page |
+## Tech Stack
 
-## Tech stack
+- **Frontend:** React 18, React Router (`HashRouter`), JSX, CSS3
+- **Build Tool:** Vite 5 (with vendor chunk splitting)
+- **Testing:** Vitest + React Testing Library (`@testing-library/react`, `jsdom`)
+- **API & Persistence:** Async RESTful service abstraction (`src/services/api.js`) backed by browser `localStorage` (JSON) with custom hooks (`useAsync`, `useDebounce`, `useLocalStorage`)
 
-- React 18
-- React Router v6
-- Vite
-- CSS (one stylesheet: `src/styles/style.css`)
-- JavaScript (ES6+)
-- Browser `localStorage` for saved data
+---
 
-## Getting started
+## Project Structure
 
-Requires **Node.js 18 or newer**.
+```text
+carpool-campus-react/
+├── index.html
+├── package.json
+├── vite.config.js
+├── .env.example
+├── .gitignore
+├── vercel.json
+├── netlify.toml
+├── README.md
+├── CHO_and_Rubric_Concept_Mapping.md
+├── Presentation_and_Viva_Guide.md
+├── public/
+│   └── assets/
+│       └── logo.png
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── styles/
+    │   └── main.css
+    ├── data/
+    │   └── seedData.js
+    ├── utils/
+    │   ├── helpers.js
+    │   ├── rideSchema.js
+    │   ├── scroll.js
+    │   ├── storage.js
+    │   ├── useForm.js
+    │   └── validation.js
+    ├── context/
+    │   └── AppContext.jsx
+    ├── hooks/
+    │   ├── index.js
+    │   ├── useAsync.js
+    │   ├── useDebounce.js
+    │   └── useLocalStorage.js
+    ├── services/
+    │   └── api.js
+    ├── components/
+    │   ├── AnnouncementBar.jsx
+    │   ├── FaqSection.jsx
+    │   ├── FareCalculator.jsx
+    │   ├── Footer.jsx
+    │   ├── FormFields.jsx
+    │   ├── Navbar.jsx
+    │   ├── ReviewsMarquee.jsx
+    │   ├── RideCard.jsx
+    │   ├── SideDrawer.jsx
+    │   ├── ToastContainer.jsx
+    │   └── modals/
+    │       ├── AuthModals.jsx
+    │       ├── BookingModal.jsx
+    │       ├── ConfirmModal.jsx
+    │       ├── EditRideModal.jsx
+    │       ├── EditScheduleModal.jsx
+    │       ├── FareInfoModal.jsx
+    │       ├── ModalRoot.jsx
+    │       ├── RateModal.jsx
+    │       └── ReviewModal.jsx
+    ├── pages/
+    │   ├── AboutPage.jsx
+    │   ├── DashboardPage.jsx
+    │   ├── FindRidePage.jsx
+    │   ├── HomePage.jsx
+    │   ├── NotFoundPage.jsx
+    │   ├── OfferRidePage.jsx
+    │   └── ProfilePage.jsx
+    └── tests/
+        ├── setup.js
+        └── CarpoolCampus.test.jsx
+```
 
+---
+
+## Getting Started
+
+### 1. Install Dependencies
 ```bash
-git clone https://github.com/Angad-1207/CarpoolCampus.git
-cd CarpoolCampus
 npm install
+```
+
+### 2. Run Development Server
+```bash
 npm run dev
 ```
 
-Open the address shown in the terminal (usually http://localhost:5173).
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build in `dist/` |
-| `npm run preview` | Preview the production build locally |
-
-## Project structure
-
-```
-src/
-  main.jsx                 BrowserRouter + <App/>
-  App.jsx                  Routes + the hook that holds the app data
-  styles/style.css         All styles
-  layouts/MainLayout.jsx   Navbar + Outlet + modals + toasts + footer
-  pages/                   Home, FindRide, OfferRide, Dashboard, Profile, About, NotFound
-  components/              Navbar, Footer, Toast, Modal, AuthModals, FormField, FormError,
-                           AboutSection, FeaturesPanel, FaqSection, ReviewsSection
-  hooks/                   useForm.js, useAppState.js
-  utils/                   validators.js, format.js, storage.js
-  data/seed.js             Starter rides and reviews
+### 3. Run React Tests
+```bash
+npm test
 ```
 
-## How the data works
+### 4. Build for Production
+```bash
+npm run build
+```
+Preview the production build locally:
+```bash
+npm run preview
+```
 
-- `App.jsx` calls `useAppState()` once. It holds the user, rides, bookings, theme, toasts and the open dialog, and passes them to the pages as one `app` prop.
-- State used by only one component (filters, active tab, form values, FAQ open item) stays inside that component.
-- All data is saved in the browser's `localStorage`. The storage keys are the same as in the Evaluation-I version, so existing saved data keeps working.
+---
 
-## Form validation rules
+## Git & GitHub Workflow
 
-Defined in `src/utils/validators.js` and reused by every form:
+```bash
+git init
+git add .
+git commit -m "Initial React project"
+git status
+git log
+```
 
-- required fields; minimum text length
-- valid email and `@chitkara.edu.in` domain
-- 10-digit phone number
-- seats between 1 and 6; price between ₹20 and ₹150
-- departure date not in the past; valid time
-- password confirmation must match
+---
 
-## Hosting
+## Deployment (Vercel / Netlify)
 
-The server must return `index.html` for every URL so that refreshing a page such as `/dashboard` works.
-Vite's dev and preview servers already do this. For another host, add a rule that redirects all paths to `/index.html`
-(for example `try_files $uri /index.html;` in Nginx).
-
-## Limitations
-
-- There is **no backend**. Data lives in each browser's `localStorage`, so it is not shared between users or devices.
-- Login is a **front-end demonstration only**: accounts and passwords are stored in the browser, and passwords are not hashed. It is not secure authentication.
-- Possible future work: a Node.js/Express API with a database, hashed passwords and tokens, automated tests, and real-time ride updates.
-
-## Team
-
-Submitted to: **Dr. Kirandeep Singh**
-
-| Name | Roll number |
-|---|---|
-| Amya Khanna (Leader) | 2510990279 |
-| Bavika Arora | 2510991167 |
-| Jasmeet Kaur | 2510991052 |
-| Angad Singh Walia | 2510990376 |
+- **Vercel:** Connect your GitHub repository or run `npx vercel`. `vercel.json` is configured with build command `npm run build` and output directory `dist`.
+- **Netlify:** Connect your GitHub repository or drag-and-drop the `dist/` folder. `netlify.toml` is configured with `command = "npm run build"` and `publish = "dist"`.
+- **Environment Variables:** Copy `.env.example` to `.env` locally, or configure `VITE_APP_NAME`, `VITE_CAMPUS_NAME`, and `VITE_FUEL_PRICE` in your hosting dashboard.

@@ -1,3 +1,28 @@
-node_modules
-dist
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and IDE files
+.vscode/
+.idea/
+
+# Operating system files
 .DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log
+
+# Temporary files
+*.tmp
+*.temp
