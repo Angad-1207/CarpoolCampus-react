@@ -4,7 +4,7 @@ import { FieldInput, FieldSelect, FormErrorBanner } from '../components/FormFiel
 import { profVehicle, useApp, vehLabel } from '../context/AppContext';
 import { CORRIDOR, DEPARTMENTS, YEARS } from '../data/seedData';
 import { initials } from '../utils/helpers';
-import { useValidatedForm } from '../utils/useForm';
+import { useValidatedForm } from '../hooks/useForm';
 import { minLength, phone10, required } from '../utils/validation';
 
 function ProfileForm({ user }) {

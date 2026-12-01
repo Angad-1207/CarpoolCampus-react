@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { validate, validateField } from './validation';
+import { validate, validateField } from '../utils/validation';
 
 /* Simple form state + validation helper used across auth, ride, profile, and review forms */
 export function useValidatedForm(initialValues, schema) {

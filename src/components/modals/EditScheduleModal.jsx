@@ -13,7 +13,7 @@ import {
   todayISO
 } from '../../utils/helpers';
 import { rideSchema } from '../../utils/rideSchema';
-import { useValidatedForm } from '../../utils/useForm';
+import { useValidatedForm } from '../../hooks/useForm';
 import { required } from '../../utils/validation';
 import { FieldInput, FieldSelect, FormErrorBanner } from '../FormFields';
 

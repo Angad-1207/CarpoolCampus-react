@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { DEPARTMENTS, YEARS } from '../../data/seedData';
 import { passScore } from '../../utils/helpers';
-import { useValidatedForm } from '../../utils/useForm';
+import { useValidatedForm } from '../../hooks/useForm';
 import {
   chitkaraEmail,
   emailRule,

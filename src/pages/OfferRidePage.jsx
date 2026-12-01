@@ -22,7 +22,7 @@ import {
   tomorrowISO
 } from '../utils/helpers';
 import { rideSchema } from '../utils/rideSchema';
-import { useValidatedForm } from '../utils/useForm';
+import { useValidatedForm } from '../hooks/useForm';
 
 export default function OfferRidePage() {
   const {

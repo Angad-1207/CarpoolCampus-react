@@ -1,6 +1,6 @@
 import React from 'react';
 import { bStatus, useApp } from '../../context/AppContext';
-import { useValidatedForm } from '../../utils/useForm';
+import { useValidatedForm } from '../../hooks/useForm';
 import { FieldSelect, FieldTextarea, FormErrorBanner } from '../FormFields';
 
 export default function RateModal({ bookingId }) {

@@ -3,7 +3,7 @@ import { rStatus, useApp } from '../../context/AppContext';
 import { AMENITIES, OFFER_TRIPS } from '../../data/seedData';
 import { to24, todayISO } from '../../utils/helpers';
 import { rideSchema } from '../../utils/rideSchema';
-import { useValidatedForm } from '../../utils/useForm';
+import { useValidatedForm } from '../../hooks/useForm';
 import { FieldInput, FieldSelect, FormErrorBanner } from '../FormFields';
 
 export default function EditRideModal({ rideId }) {
