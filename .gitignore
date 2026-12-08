@@ -26,3 +26,9 @@ npm-debug.log*
 # Temporary files
 *.tmp
 *.temp
+
+.vercel
+.env*
+
+# Local Netlify folder
+.netlify
