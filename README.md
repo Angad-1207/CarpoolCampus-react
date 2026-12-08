@@ -2,10 +2,9 @@
 
 A campus carpooling web application built exclusively for **Chitkara University, Punjab** students and faculty as a 3rd-semester **Front End Engineering-II** college project. Students can search directional campus commutes, offer one-way or round-trip rides, calculate fair fuel-split fares, book seats, and manage their rides and bookings.
 
-## Live Links
+## Live Link
 
 - **Vercel**: https://carpoolcampus-react.vercel.app
-- **Netlify**: https://carpoolcampus-react.netlify.app
 
 ## Features
 
@@ -25,15 +24,14 @@ A campus carpooling web application built exclusively for **Chitkara University,
 - **localStorage** accessed through `src/services/api.js` for persisting rides, bookings, users, schedules, and reviews
 - **Vite** for fast development and production builds
 - **Vitest & React Testing Library** with **83 tests** covering utilities, directional search, validation, hooks, API services, Context state, and UI components
-- **Vercel & Netlify** configured for SPA deployment (`vercel.json`, `netlify.toml`, `public/_redirects`)
+- **Vercel** configured for SPA deployment (`vercel.json`)
 
 ## Folder Structure
 
 ```text
 CarpoolCampus-GitHub/
 ├── public/
-│   ├── assets/
-│   └── _redirects
+│   └── assets/
 ├── src/
 │   ├── components/
 │   │   ├── modals/
@@ -89,7 +87,6 @@ CarpoolCampus-GitHub/
 │   ├── App.jsx
 │   └── main.jsx
 ├── index.html
-├── netlify.toml
 ├── package.json
 ├── vercel.json
 ├── vite.config.js
