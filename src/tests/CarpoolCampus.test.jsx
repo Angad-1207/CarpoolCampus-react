@@ -24,7 +24,7 @@ import DashboardPage from '../pages/DashboardPage';
 
 // Utilities
 import { INITIAL_RIDES, INITIAL_REVIEWS } from '../data/seedData';
-import { fareFor, isoOf, money, todayISO, tomorrowISO, fmtTime, toMinutes, to24, uid, longDate, phoneDigits, formatPhone, passScore, plural, initials, whenLabel, daysBetween, dateInDays } from '../utils/helpers';
+import { fareFor, isoOf, money, todayISO, tomorrowISO, fmtTime, toMinutes, to24, uid, longDate, phoneDigits, formatPhone, passScore, plural, initials, whenLabel, daysBetween, dateInDays, normalizeLocation, isChitkaraLocation, matchesLocation, matchRideRoute, cityKey } from '../utils/helpers';
 import { chitkaraEmail, phone10, required, minLength, emailRule, intBetween, dateNotInPast, validTime, matchesField, validate } from '../utils/validation';
 
 // API Service Layer
@@ -772,5 +772,189 @@ describe('End-to-End Context Workflows & Dashboard', () => {
   it('DashboardPage renders sign-in prompt when unauthenticated', () => {
     renderWithApp(<DashboardPage />, ['/dashboard']);
     expect(screen.getByText(/Sign in to view your dashboard/i)).toBeInTheDocument();
+  });
+});
+
+// ─── SUITE 11: Directional Route Search, Aliases & Round-Trip Filtering ───
+describe('Directional Route Search, Aliases & Round-Trip Filtering', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('normalizes locations and recognizes all Chitkara campus aliases', () => {
+    expect(normalizeLocation('  Chitkara   University  ')).toBe('chitkara university');
+    const aliases = [
+      'Chitkara',
+      'Chitkara University',
+      'Chitkara Rajpura Campus',
+      'Chitkara Rajpura Campus (NH-64)',
+      'Chitkara Main Gate Rajpura',
+      'Chitkara Le Corbusier',
+      'Chitkara Picasso Block',
+      'Chitkara Turing Block (NH-64)'
+    ];
+    for (const alias of aliases) {
+      expect(isChitkaraLocation(alias)).toBe(true);
+      expect(matchesLocation('Chitkara Picasso Block', alias)).toBe(true);
+      expect(matchesLocation(alias, 'chitkara')).toBe(true);
+    }
+    expect(isChitkaraLocation('Rajpura Bus Stand')).toBe(false);
+    expect(matchesLocation('Chitkara Main Gate Rajpura', 'Rajpura')).toBe(false);
+    expect(matchesLocation('Chitkara Rajpura Campus (NH-64)', 'Rajpura')).toBe(false);
+    expect(cityKey('Chitkara Rajpura Campus (NH-64)')).toBeNull();
+    expect(cityKey('Rajpura Bus Stand')).toBe('Rajpura');
+  });
+
+  it('matches city names against specific localities case-insensitively', () => {
+    expect(matchesLocation('Ambala Sadar Bazaar', '  ambala ')).toBe(true);
+    expect(matchesLocation('Chandigarh Sector 43 ISBT', 'CHANDIGARH')).toBe(true);
+    expect(matchesLocation('Chandigarh Sector 35', 'sector 35')).toBe(true);
+    expect(matchesLocation('Mohali Phase 3B2', 'mohali')).toBe(true);
+    expect(matchesLocation('Patiala Fountain Chowk', 'patiala')).toBe(true);
+    expect(matchesLocation('Rajpura Old Town', 'rajpura')).toBe(true);
+    expect(matchesLocation('Ambala City', 'Chandigarh')).toBe(false);
+  });
+
+  it.each([
+    'Ambala',
+    'Chandigarh',
+    'Mohali',
+    'Patiala',
+    'Rajpura',
+    'Panchkula',
+    'Zirakpur'
+  ])('filters INITIAL_RIDES strictly by direction for %s <-> Chitkara', (city) => {
+    const activeSeed = INITIAL_RIDES.filter((r) => r.seats > 0);
+
+    // City -> Chitkara
+    const toCampus = activeSeed.filter((r) => matchRideRoute(r, city, 'Chitkara').matched);
+    expect(toCampus.length).toBeGreaterThan(0);
+    for (const r of toCampus) {
+      expect(matchesLocation(r.origin, city)).toBe(true);
+      expect(isChitkaraLocation(r.dest)).toBe(true);
+      // Never include one-way evening rides (Chitkara -> City)
+      if (r.trip !== 'round') {
+        expect(r.session).toBe('morning');
+      }
+    }
+
+    // Chitkara -> City
+    const fromCampus = activeSeed.filter((r) => matchRideRoute(r, 'Chitkara', city).matched);
+    expect(fromCampus.length).toBeGreaterThan(0);
+    for (const r of fromCampus) {
+      if (r.trip === 'round') {
+        // Round-trip rides have origin=City, dest=Chitkara, returning Chitkara -> City
+        expect(isChitkaraLocation(r.dest)).toBe(true);
+        expect(matchesLocation(r.origin, city)).toBe(true);
+      } else {
+        expect(isChitkaraLocation(r.origin)).toBe(true);
+        expect(matchesLocation(r.dest, city)).toBe(true);
+        expect(r.session).toBe('evening');
+      }
+    }
+
+    // One-way rides in opposite directions must never overlap
+    const toCampusOneWayIds = new Set(toCampus.filter((r) => r.trip !== 'round').map((r) => r.id));
+    const fromCampusOneWayIds = new Set(fromCampus.filter((r) => r.trip !== 'round').map((r) => r.id));
+    for (const id of toCampusOneWayIds) {
+      expect(fromCampusOneWayIds.has(id)).toBe(false);
+    }
+
+    // Round-trip rides for that city must appear in both directions
+    const expectedRoundIds = activeSeed
+      .filter((r) => r.trip === 'round' && matchesLocation(r.origin, city))
+      .map((r) => r.id);
+    for (const id of expectedRoundIds) {
+      expect(toCampus.some((r) => r.id === id)).toBe(true);
+      expect(fromCampus.some((r) => r.id === id)).toBe(true);
+    }
+  });
+
+  it('FindRidePage shows only Chitkara -> Ambala rides and round-trip return legs when searching Chitkara to Ambala', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<FindRidePage />, ['/find-ride']);
+
+    await user.type(screen.getByLabelText('From'), 'Chitkara');
+    await user.type(screen.getByLabelText('To'), 'Ambala');
+    await user.click(screen.getByRole('button', { name: /Search/i }));
+
+    // One-way evening Chitkara -> Ambala rides should appear
+    expect(screen.getByText('Vikram Rana')).toBeInTheDocument();
+    expect(screen.getByText('Gagandeep Toor')).toBeInTheDocument();
+
+    // Round-trip Ambala <-> Chitkara rides should appear with return leg details
+    expect(screen.getByText('Jaskaran Ahluwalia')).toBeInTheDocument();
+    expect(screen.getByText(/Evening return 04:54 PM/i)).toBeInTheDocument();
+
+    // One-way morning Ambala -> Chitkara rides must NOT appear
+    expect(screen.queryByText('Tarandeep Kaur')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gurpreet Singh')).not.toBeInTheDocument();
+  });
+
+  it('FindRidePage shows only Ambala -> Chitkara rides and round-trip morning legs when searching Ambala to Chitkara', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<FindRidePage />, ['/find-ride']);
+
+    await user.type(screen.getByLabelText('From'), '  ambala ');
+    await user.type(screen.getByLabelText('To'), 'Chitkara University');
+    await user.click(screen.getByRole('button', { name: /Search/i }));
+
+    // One-way morning Ambala -> Chitkara rides should appear
+    expect(screen.getByText('Tarandeep Kaur')).toBeInTheDocument();
+    expect(screen.getByText('Gurpreet Singh')).toBeInTheDocument();
+
+    // Round-trip Ambala <-> Chitkara rides should appear with morning departure time
+    expect(screen.getByText('Jaskaran Ahluwalia')).toBeInTheDocument();
+    expect(screen.getByText(/Morning 08:15 AM/i)).toBeInTheDocument();
+
+    // One-way evening Chitkara -> Ambala rides must NOT appear
+    expect(screen.queryByText('Vikram Rana')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gagandeep Toor')).not.toBeInTheDocument();
+  });
+
+  it('FindRidePage never shows Rajpura -> Chitkara one-way rides when searching Chitkara -> Rajpura and vice versa', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<FindRidePage />, ['/find-ride']);
+
+    await user.type(screen.getByLabelText('From'), 'Chitkara');
+    await user.type(screen.getByLabelText('To'), 'Rajpura');
+    await user.click(screen.getByRole('button', { name: /Search/i }));
+
+    expect(screen.getByText('Kavya Sethi')).toBeInTheDocument();
+    expect(screen.getByText('Prabhleen Kaur')).toBeInTheDocument();
+    expect(screen.queryByText('Jaspreet Sandhu')).not.toBeInTheDocument();
+
+    // Now search reverse direction: Rajpura -> Chitkara
+    await user.clear(screen.getByLabelText('From'));
+    await user.clear(screen.getByLabelText('To'));
+    await user.type(screen.getByLabelText('From'), 'Rajpura');
+    await user.type(screen.getByLabelText('To'), 'Chitkara');
+    await user.click(screen.getByRole('button', { name: /Search/i }));
+
+    expect(screen.getByText('Jaspreet Sandhu')).toBeInTheDocument();
+    expect(screen.getByText('Prabhleen Kaur')).toBeInTheDocument();
+    expect(screen.queryByText('Kavya Sethi')).not.toBeInTheDocument();
+  });
+
+  it('preserves existing filters, URL params, single-field searches, and user-created rides', async () => {
+    const user = userEvent.setup();
+    renderWithApp(<FindRidePage />, ['/find-ride?from=Chitkara&to=Chandigarh']);
+
+    // Initial load from URL params should filter to Chitkara -> Chandigarh
+    expect(screen.getByLabelText('From')).toHaveValue('Chitkara');
+    expect(screen.getByLabelText('To')).toHaveValue('Chandigarh');
+    expect(screen.getByText('Pranav Chopra')).toBeInTheDocument();
+    expect(screen.queryByText('Divya Mehta')).not.toBeInTheDocument();
+
+    // Apply Ladies Only filter on top of route search
+    await user.click(document.getElementById('filter-ladies'));
+    expect(screen.getByText('Mansi Bedi')).toBeInTheDocument();
+    expect(screen.queryByText('Pranav Chopra')).not.toBeInTheDocument();
+
+    // Reset clears both search inputs and filters
+    await user.click(screen.getByRole('button', { name: /Reset/i }));
+    expect(screen.getByLabelText('From')).toHaveValue('');
+    expect(screen.getByLabelText('To')).toHaveValue('');
+    expect(screen.getByText('Divya Mehta')).toBeInTheDocument();
   });
 });

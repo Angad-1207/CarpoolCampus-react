@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import RideCard from '../components/RideCard';
 import { activeBooking, rStatus, useApp } from '../context/AppContext';
-import { CITIES, cityKey, cityText, kindOf, toMinutes, todayISO } from '../utils/helpers';
+import { CITIES, cityKey, cityText, kindOf, matchRideRoute, toMinutes, todayISO } from '../utils/helpers';
 import { scrollToSection } from '../utils/scroll';
 
 const DEFAULT_FILTERS = {
@@ -19,21 +19,17 @@ const DEFAULT_FILTERS = {
   hideFull: true
 };
 
-const placeTerms = (s) =>
-  String(s || '')
-    .toLowerCase()
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
+const legMinutes = (r, leg) =>
+  toMinutes(leg === 'return' && r.returnTime ? r.returnTime : r.time);
 
 const byTime = (a, b) =>
-  String(a.date || '').localeCompare(String(b.date || '')) ||
-  toMinutes(a.time) - toMinutes(b.time);
+  String(a.ride.date || '').localeCompare(String(b.ride.date || '')) ||
+  legMinutes(a.ride, a.leg) - legMinutes(b.ride, b.leg);
 
 const SORTERS = {
   earliest: byTime,
-  fare: (a, b) => a.price - b.price || byTime(a, b),
-  rating: (a, b) => (b.rating || 0) - (a.rating || 0) || byTime(a, b)
+  fare: (a, b) => a.ride.price - b.ride.price || byTime(a, b),
+  rating: (a, b) => (b.ride.rating || 0) - (a.ride.rating || 0) || byTime(a, b)
 };
 
 export default function FindRidePage() {
@@ -109,37 +105,35 @@ export default function FindRidePage() {
   }, [rides, bookedByMe, user]);
 
   const filteredList = useMemo(() => {
-    const matches = (r) => {
-      if (rStatus(r) !== 'active' || r.date < todayISO()) return false;
-      if (bookedByMe(r)) return false;
+    const matched = [];
+    for (const r of rides) {
+      if (rStatus(r) !== 'active' || r.date < todayISO()) continue;
+      if (bookedByMe(r)) continue;
       const k = kindOf(r);
-      if (r.price > filters.maxPrice) return false;
-      if (filters.trip === 'oneway' && k === 'round') return false;
-      if (filters.trip === 'round' && k !== 'round') return false;
-      if (filters.slot === 'morning' && k === 'evening') return false;
-      if (filters.slot === 'evening' && k === 'morning') return false;
+      if (r.price > filters.maxPrice) continue;
+      if (filters.trip === 'oneway' && k === 'round') continue;
+      if (filters.trip === 'round' && k !== 'round') continue;
+      if (filters.slot === 'morning' && k === 'evening') continue;
+      if (filters.slot === 'evening' && k === 'morning') continue;
       const dt = filters.date || query.date;
-      if (dt && r.date !== dt) return false;
-      if (filters.city !== 'all' && cityKey(cityText(r)) !== filters.city) return false;
-      if (filters.veh !== 'all' && r.vehicle !== filters.veh) return false;
-      if (filters.mineOnly && !isMine(r)) return false;
-      if (filters.savedOnly && !savedRides.includes(r.id)) return false;
-      if (filters.hideFull && r.seats <= 0) return false;
-      if (filters.seatsEq > 0 && r.seats !== filters.seatsEq) return false;
-      if (filters.ladies && !(r.amen || []).includes('Ladies Only')) return false;
-      const from = placeTerms(query.from);
-      const to = placeTerms(query.to);
-      if (from.length && !from.some((t) => cityText(r).toLowerCase().includes(t))) return false;
-      if (to.length) {
-        const both = (r.origin + ' ' + r.dest).toLowerCase();
-        if (!to.some((t) => both.includes(t))) return false;
-      }
-      return true;
-    };
+      if (dt && r.date !== dt) continue;
+      if (filters.city !== 'all' && cityKey(cityText(r)) !== filters.city) continue;
+      if (filters.veh !== 'all' && r.vehicle !== filters.veh) continue;
+      if (filters.mineOnly && !isMine(r)) continue;
+      if (filters.savedOnly && !savedRides.includes(r.id)) continue;
+      if (filters.hideFull && r.seats <= 0) continue;
+      if (filters.seatsEq > 0 && r.seats !== filters.seatsEq) continue;
+      if (filters.ladies && !(r.amen || []).includes('Ladies Only')) continue;
 
-    const sorted = rides.filter(matches).sort(SORTERS[sort] || byTime);
+      const routeMatch = matchRideRoute(r, query.from, query.to);
+      if (!routeMatch.matched) continue;
+
+      matched.push({ ride: r, leg: routeMatch.leg });
+    }
+
+    const sorted = matched.sort(SORTERS[sort] || byTime);
     if (filters.mineOnly) return sorted;
-    return sorted.filter((r) => !isMine(r)).concat(sorted.filter(isMine));
+    return sorted.filter((x) => !isMine(x.ride)).concat(sorted.filter((x) => isMine(x.ride)));
   }, [rides, bookedByMe, isMine, savedRides, filters, query, sort]);
 
   const handleSearchSubmit = useCallback(
@@ -528,7 +522,9 @@ export default function FindRidePage() {
 
             <div className="rides-list" id="rides-container">
               {filteredList.length > 0 ? (
-                filteredList.map((r) => <RideCard key={r.id} ride={r} />)
+                filteredList.map(({ ride, leg }) => (
+                  <RideCard key={ride.id} ride={ride} searchLeg={leg} />
+                ))
               ) : filters.mineOnly ? (
                 <div className="state-box">
                   {user ? (

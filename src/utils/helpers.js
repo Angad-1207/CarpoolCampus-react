@@ -14,8 +14,57 @@ export const CITY_DIST = {
 
 export const CITIES = Object.keys(CITY_DIST);
 
+const CAMPUS_LANDMARKS = [
+  'chitkara',
+  'le corbusier',
+  'picasso block',
+  'turing block',
+  'main gate rajpura',
+  'nh-64'
+];
+
+export function normalizeLocation(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function isChitkaraLocation(text) {
+  const t = normalizeLocation(text);
+  return Boolean(t && t.includes('chitkara'));
+}
+
+export function parsePlaceTerms(s) {
+  return String(s || '')
+    .split(',')
+    .map((t) => normalizeLocation(t))
+    .filter(Boolean);
+}
+
+export function matchesLocation(ridePlace, queryTerm) {
+  const place = normalizeLocation(ridePlace);
+  const term = normalizeLocation(queryTerm);
+  if (!term) return true;
+  if (!place) return false;
+
+  const placeIsCampus = isChitkaraLocation(place);
+  const termIsCampus = isChitkaraLocation(term);
+
+  if (termIsCampus) {
+    return placeIsCampus;
+  }
+
+  if (placeIsCampus) {
+    return CAMPUS_LANDMARKS.some((lm) => lm !== 'chitkara' && term.includes(lm) && place.includes(lm));
+  }
+
+  return place.includes(term);
+}
+
 export function cityKey(text) {
-  const t = String(text || '').toLowerCase();
+  const t = normalizeLocation(text);
+  if (!t || isChitkaraLocation(t)) return null;
   return CITIES.find((c) => t.includes(c.toLowerCase())) || null;
 }
 
@@ -128,6 +177,32 @@ export function kindOf(r) {
 
 export function cityText(r) {
   return kindOf(r) === 'evening' ? r.dest : r.origin;
+}
+
+export function matchRideRoute(ride, fromQuery, toQuery) {
+  const fromTerms = parsePlaceTerms(fromQuery);
+  const toTerms = parsePlaceTerms(toQuery);
+
+  if (!fromTerms.length && !toTerms.length) {
+    return { matched: true, leg: kindOf(ride) === 'round' ? 'both' : 'forward' };
+  }
+
+  const forwardFrom = !fromTerms.length || fromTerms.some((t) => matchesLocation(ride.origin, t));
+  const forwardTo = !toTerms.length || toTerms.some((t) => matchesLocation(ride.dest, t));
+  const forwardMatch = forwardFrom && forwardTo;
+
+  if (kindOf(ride) !== 'round') {
+    return forwardMatch ? { matched: true, leg: 'forward' } : { matched: false, leg: null };
+  }
+
+  const returnFrom = !fromTerms.length || fromTerms.some((t) => matchesLocation(ride.dest, t));
+  const returnTo = !toTerms.length || toTerms.some((t) => matchesLocation(ride.origin, t));
+  const returnMatch = returnFrom && returnTo;
+
+  if (forwardMatch && returnMatch) return { matched: true, leg: 'both' };
+  if (forwardMatch) return { matched: true, leg: 'forward' };
+  if (returnMatch) return { matched: true, leg: 'return' };
+  return { matched: false, leg: null };
 }
 
 export function timesText(x) {

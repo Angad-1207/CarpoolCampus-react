@@ -2,8 +2,10 @@ import React from 'react';
 import { rStatus, useApp } from '../context/AppContext';
 import { initials, kindOf, whenLabel } from '../utils/helpers';
 
-export function TripPills({ ride }) {
+export function TripPills({ ride, searchLeg }) {
   const k = kindOf(ride);
+  const showForwardOnly = k === 'round' && searchLeg === 'forward';
+  const showReturnOnly = k === 'round' && searchLeg === 'return';
   return (
     <>
       {ride.recurringId && (
@@ -16,12 +18,16 @@ export function TripPills({ ride }) {
           <span className="trip-pill rt">
             <i className="fa-solid fa-right-left"></i> Round Trip
           </span>
-          <span className="trip-pill am">
-            <i className="fa-solid fa-sun"></i> Morning {ride.time}
-          </span>
-          <span className="trip-pill pm">
-            <i className="fa-solid fa-moon"></i> Evening return {ride.returnTime}
-          </span>
+          {!showReturnOnly && (
+            <span className="trip-pill am">
+              <i className="fa-solid fa-sun"></i> Morning {ride.time}
+            </span>
+          )}
+          {!showForwardOnly && (
+            <span className="trip-pill pm">
+              <i className="fa-solid fa-moon"></i> Evening return {ride.returnTime}
+            </span>
+          )}
         </>
       ) : (
         <>
@@ -43,7 +49,7 @@ export function TripPills({ ride }) {
   );
 }
 
-function RideCard({ ride }) {
+function RideCard({ ride, searchLeg }) {
   const { user, favouriteRides, savedRides, toggleRideList, openModal, notify } = useApp();
 
   const round = kindOf(ride) === 'round';
@@ -119,12 +125,12 @@ function RideCard({ ride }) {
       <div className="route-bar">
         <span>
           <i className="fa-solid fa-location-dot" style={{ color: 'var(--primary)' }}></i>{' '}
-          {ride.origin}
+          {round && searchLeg === 'return' ? ride.dest : ride.origin}
         </span>
         <i className={`fa-solid ${round ? 'fa-right-left' : 'fa-arrow-right'} rb-arrow`}></i>
         <span>
           <i className="fa-solid fa-flag-checkered" style={{ color: 'var(--accent)' }}></i>{' '}
-          {ride.dest}
+          {round && searchLeg === 'return' ? ride.origin : ride.dest}
         </span>
         <span className="rb-time">
           <i className="fa-regular fa-calendar"></i> {whenLabel(ride.date)} • {ride.date}
@@ -132,7 +138,7 @@ function RideCard({ ride }) {
       </div>
 
       <div className="trip-row">
-        <TripPills ride={ride} />
+        <TripPills ride={ride} searchLeg={searchLeg} />
       </div>
 
       {ride.amen && ride.amen.length > 0 && (
