@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { rStatus, useApp } from '../../context/AppContext';
-import { AMENITIES, OFFER_TRIPS } from '../../data/seedData';
-import { to24, todayISO } from '../../utils/helpers';
-import { rideSchema } from '../../utils/rideSchema';
-import { useValidatedForm } from '../../hooks/useForm';
-import { FieldInput, FieldSelect, FormErrorBanner } from '../FormFields';
+import { rStatus, useApp } from '../context/AppContext';
+import { AMENITIES, OFFER_TRIPS } from '../data/seedData';
+import { to24, todayISO } from '../utils/helpers';
+import { rideSchema } from '../utils/rideSchema';
+import { useValidatedForm } from '../hooks/useForm';
+import { FieldInput, FieldSelect, FormErrorBanner } from '../components/FormFields';
 
 export default function EditRideModal({ rideId }) {
   const { rides, user, confirmedSeats, updateRide, closeModal, notify } = useApp();

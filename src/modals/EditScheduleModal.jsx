@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { AMENITIES, OFFER_TRIPS } from '../../data/seedData';
+import { useApp } from '../context/AppContext';
+import { AMENITIES, OFFER_TRIPS } from '../data/seedData';
 import {
   DAY_NAMES,
   DAY_ORDER,
@@ -11,11 +11,11 @@ import {
   plural,
   to24,
   todayISO
-} from '../../utils/helpers';
-import { rideSchema } from '../../utils/rideSchema';
-import { useValidatedForm } from '../../hooks/useForm';
-import { required } from '../../utils/validation';
-import { FieldInput, FieldSelect, FormErrorBanner } from '../FormFields';
+} from '../utils/helpers';
+import { rideSchema } from '../utils/rideSchema';
+import { useValidatedForm } from '../hooks/useForm';
+import { required } from '../utils/validation';
+import { FieldInput, FieldSelect, FormErrorBanner } from '../components/FormFields';
 
 export default function EditScheduleModal({ scheduleId }) {
   const { recurring, user, updateSchedule, closeModal, notify } = useApp();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../context/AppContext';
 import { LoginModal, SignupModal } from './AuthModals';
 import BookingModal from './BookingModal';
 import ConfirmModal from './ConfirmModal';

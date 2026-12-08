@@ -5,7 +5,7 @@ import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import SideDrawer from './components/SideDrawer';
 import ToastContainer from './components/ToastContainer';
-import ModalRoot from './components/modals/ModalRoot';
+import ModalRoot from './modals/ModalRoot';
 import { AppProvider } from './context/AppContext';
 import AboutPage from './pages/AboutPage';
 import DashboardPage from './pages/DashboardPage';

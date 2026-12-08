@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { rStatus, useApp } from '../../context/AppContext';
-import { kindOf, whenLabel } from '../../utils/helpers';
-import { FieldInput, FieldSelect, FormErrorBanner } from '../FormFields';
+import { rStatus, useApp } from '../context/AppContext';
+import { kindOf, whenLabel } from '../utils/helpers';
+import { FieldInput, FieldSelect, FormErrorBanner } from '../components/FormFields';
 
 export default function BookingModal({ rideId }) {
   const { rides, bookRide, closeModal, notify } = useApp();

@@ -1,6 +1,6 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
-import { CITY_DIST, FUEL_PRICE, fareFor, rs } from '../../utils/helpers';
+import { useApp } from '../context/AppContext';
+import { CITY_DIST, FUEL_PRICE, fareFor, rs } from '../utils/helpers';
 
 export default function FareInfoModal({ city = 'Mohali' }) {
   const { closeModal } = useApp();

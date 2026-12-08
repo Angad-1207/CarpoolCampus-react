@@ -1,8 +1,8 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
-import { useValidatedForm } from '../../hooks/useForm';
-import { required } from '../../utils/validation';
-import { FieldSelect, FieldTextarea, FormErrorBanner } from '../FormFields';
+import { useApp } from '../context/AppContext';
+import { useValidatedForm } from '../hooks/useForm';
+import { required } from '../utils/validation';
+import { FieldSelect, FieldTextarea, FormErrorBanner } from '../components/FormFields';
 
 export default function ReviewModal() {
   const { addReview, closeModal, notify } = useApp();

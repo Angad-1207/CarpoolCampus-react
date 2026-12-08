@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
-import { DEPARTMENTS, YEARS } from '../../data/seedData';
-import { passScore } from '../../utils/helpers';
-import { useValidatedForm } from '../../hooks/useForm';
+import { useApp } from '../context/AppContext';
+import { DEPARTMENTS, YEARS } from '../data/seedData';
+import { passScore } from '../utils/helpers';
+import { useValidatedForm } from '../hooks/useForm';
 import {
   chitkaraEmail,
   emailRule,
@@ -11,8 +11,8 @@ import {
   minLength,
   phone10,
   required
-} from '../../utils/validation';
-import { FieldInput, FieldPassword, FieldSelect, FormErrorBanner } from '../FormFields';
+} from '../utils/validation';
+import { FieldInput, FieldPassword, FieldSelect, FormErrorBanner } from '../components/FormFields';
 
 export function LoginModal() {
   const { login, closeModal, openModal, notify } = useApp();
