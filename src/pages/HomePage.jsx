@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import FareCalculator from '../components/FareCalculator';
+import AboutSection from '../components/AboutSection';
 import FaqSection from '../components/FaqSection';
 import ReviewsMarquee from '../components/ReviewsMarquee';
 import { rStatus, useApp } from '../context/AppContext';
@@ -13,9 +13,10 @@ const REVEALS = [
   ['.dark-feature-card', 'sr-up', 3, 100],
   ['#corridors', 'sr-up', 1, 0],
   ['.cor-card', 'sr-up', 4, 90],
-  ['#fare-section .cor-head', 'sr-up', 1, 0],
-  ['.fx-form', 'sr-left', 1, 0],
-  ['.fx-result', 'sr-right', 1, 100],
+  ['#about-section .ha-head', 'sr-up', 1, 0],
+  ['.ha-grid .ab-card', 'sr-up', 4, 90],
+  ['.ha-emerg', 'sr-up', 1, 0],
+  ['.ha-emerg .ab-contact', 'sr-up', 3, 100],
   ['#faq-section .section-heading-wrap', 'sr-up', 1, 0],
   ['.faq-list', 'sr-up', 1, 0],
   ['.cta-banner', 'sr-zoom', 1, 0]
@@ -370,7 +371,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <FareCalculator />
+      <AboutSection />
       <ReviewsMarquee />
       <FaqSection />
 
