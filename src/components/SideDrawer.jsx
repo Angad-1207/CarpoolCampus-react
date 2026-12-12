@@ -28,11 +28,12 @@ export default function SideDrawer() {
       return;
     }
     if (it.section && (!it.path || location.pathname === it.path)) {
+      window.dispatchEvent(new CustomEvent('cc:open-section', { detail: it.section }));
       setTimeout(() => {
         if (!scrollToSection(it.section)) {
           notify('That section is not available here.', 'error');
         }
-      }, 80);
+      }, 140);
       return;
     }
     if (it.section) {

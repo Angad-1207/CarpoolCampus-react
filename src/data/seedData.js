@@ -84,7 +84,7 @@ export const SIDE_GROUPS = [
   {
     title: 'Useful Sections',
     items: [
-      { icon: 'fa-calculator', label: 'Fare Calculator', path: '/', section: 'fare-section' },
+      { icon: 'fa-calculator', label: 'Fare Calculator', path: '/offer-ride', section: 'fare-section' },
       { icon: 'fa-bell', label: 'Notifications', act: 'notif' },
       { icon: 'fa-phone', label: 'Contact & Helpline', section: 'site-footer' }
     ]
@@ -102,7 +102,7 @@ export const FAQS = [
   },
   {
     q: 'How is the fare per seat decided?',
-    a: 'Drivers set their own price per seat when they publish a ride. The Fare Calculator on the Home page (tap its ⓘ icon) shows exactly how a fair price is worked out from distance, fuel and the number of people sharing.'
+    a: 'Drivers set their own price per seat when they publish a ride. The Fare Calculator on the Offer Ride page (tap its ⓘ icon) shows exactly how a fair price is worked out from distance, fuel and the number of people sharing.'
   },
   {
     q: 'What is the difference between Favourite and Saved rides?',
