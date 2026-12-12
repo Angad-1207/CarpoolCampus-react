@@ -7,7 +7,7 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('CC_EVAL1_THEME') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var t = localStorage.getItem('CC_EVAL1_THEME') || 'light';
         document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
