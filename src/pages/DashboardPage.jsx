@@ -976,8 +976,8 @@ export default function DashboardPage() {
                       hf === 'booked'
                         ? 'No completed booked rides yet. Seats you book are recorded here once the ride is completed.'
                         : 'No completed offered rides yet. Rides you offer are recorded here once they are completed.',
-                      '/find-ride',
-                      'Find a Ride'
+                      hf === 'booked' ? '/find-ride' : '/offer-ride',
+                      hf === 'booked' ? 'Find a Ride' : 'Offer a Ride'
                     )
                   ) : (
                     histEntries.map((e) => {
