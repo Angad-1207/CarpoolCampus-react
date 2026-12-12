@@ -2,7 +2,8 @@ const SECTION_GAP = {
   features: -1,
   'how-it-works': -1,
   corridors: 40,
-  'fare-section': 30,
+  'fare-section': 20,
+  'about-section': 30,
   'reviews-section': 0,
   'faq-section': 30
 };

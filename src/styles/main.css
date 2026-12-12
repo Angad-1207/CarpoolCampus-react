@@ -901,3 +901,36 @@ html[data-theme="dark"] .hero .hero-btn-row .btn-secondary { border-color: #3a47
 .hero-visual { justify-content: flex-end; }
 
 
+
+/* ===== Offer Ride: two click-to-open sections ===== */
+.offer-acc { display: flex; flex-direction: column; gap: 18px; }
+.oa-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.oa-item.open { border-color: var(--primary); box-shadow: 0 14px 30px rgba(139,0,0,0.12); }
+.oa-head { width: 100%; display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: none; border: none; cursor: pointer; font-family: inherit; color: var(--text); text-align: left; }
+.oa-head:hover { background: var(--surface-hover); }
+.oa-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+.oa-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.oa-txt b { font-size: 1.2rem; font-weight: 800; }
+.oa-txt small { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
+.oa-chev { color: var(--primary); transition: transform 0.25s ease; flex-shrink: 0; }
+.oa-item.open .oa-chev { transform: rotate(180deg); }
+.oa-body { padding: 8px 24px 26px; border-top: 1px solid var(--border); padding-top: 24px; }
+.oa-body.offer-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; }
+.oa-body .search-card { box-shadow: none; animation: none; }
+.oa-fare { padding: 8px 20px 26px; }
+.fare-embedded, .fare-section.fare-embedded { margin-top: 0; }
+.fare-embedded .fx-head { display: none; }
+.fare-embedded .fx-card { margin-top: 16px; box-shadow: none; border-color: var(--border); }
+@media (max-width: 900px) { .oa-body.offer-layout { grid-template-columns: 1fr; } .oa-head { padding: 16px 18px; } .oa-body { padding: 20px 16px 22px; } }
+
+/* ===== Home: About CarpoolCampus section ===== */
+.home-about { margin-top: var(--sec-gap); }
+.home-about .ha-head { margin-top: 0; }
+.home-about .ab-badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.home-about .cor-head p { max-width: 830px; margin: 0 auto; line-height: 1.8; }
+.home-about .ha-grid { margin-top: 44px; gap: 24px; }
+.home-about .ab-card { min-height: 235px; }
+.home-about .ha-emerg { margin-top: 170px; }
+@media (max-width: 1000px) { .home-about .ha-grid { grid-template-columns: 1fr 1fr; } .home-about .ab-contact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .home-about .ha-grid { grid-template-columns: 1fr; } .home-about .ab-card { min-height: 0; } }
+.fare-embedded > .container { padding: 0; max-width: none; }

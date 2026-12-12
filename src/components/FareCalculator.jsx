@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { CITIES, CITY_DIST, FUEL_PRICE, dateInDays, fareFor, rs, todayISO } from '../utils/helpers';
 
-export default function FareCalculator() {
+export default function FareCalculator({ embedded = false, onOffer }) {
   const { openModal, setOfferPrefill } = useApp();
   const navigate = useNavigate();
 
@@ -30,13 +30,18 @@ export default function FareCalculator() {
 
   const handleOfferClick = () => {
     const offerTrip = trip === 'round' ? 'round' : dir === 'to' ? 'morning' : 'evening';
-    setOfferPrefill({
+    const prefill = {
       price: f.perSeat,
       vehicle: veh,
       seats: f.passengers,
       trip: offerTrip,
       city
-    });
+    };
+    if (onOffer) {
+      onOffer(prefill);
+      return;
+    }
+    setOfferPrefill(prefill);
     navigate('/offer-ride');
   };
 
@@ -62,7 +67,10 @@ export default function FareCalculator() {
   );
 
   return (
-    <section className="fare-section" id="fare-section">
+    <section
+      className={`fare-section${embedded ? ' fare-embedded' : ''}`}
+      id={embedded ? undefined : 'fare-section'}
+    >
       <div className="container">
         <div className="cor-head fx-head">
           <div className="cor-eyebrow">Fare Calculator</div>
