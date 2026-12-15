@@ -31,7 +31,7 @@ The project focuses on a practical campus commute scenario, with routes covering
 
 The application is deployed on **Vercel**. Open the live website to explore the interface and try the available frontend workflows.
 
-**GitHub Repository:** [Angad-1207/CarpoolCampus-react](https://github.com/Angad-1207/CarpoolCampus-react)
+
 
 ## ✨ Key Features
 
